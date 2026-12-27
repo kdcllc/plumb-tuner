@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The PNG icons are drawn from this file. The maskable one has the group below scaled to 78% about the centre. -->
+  <path fill="#2450d6" d="M0 0h512v512H0z"/>
+  <g>
+    <path fill="#ffffff" d="M250 0h12v136h-12z"/>
+    <path fill="#ffd23f" d="M226 130h60v44h-60zM208 188h96c36 6 60 32 60 66 0 46-74 146-108 218-34-72-108-172-108-218 0-34 24-60 60-66z"/>
+  </g>
+</svg>

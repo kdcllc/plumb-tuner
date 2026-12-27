@@ -1,0 +1,23 @@
+{
+  "id": "plumb-tuner",
+  "name": "Plumb tuner",
+  "short_name": "Plumb",
+  "description": "Tunes instruments by microphone at A4 = 432, 434, 440 Hz or any pitch from 400 to 480 Hz.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2450d6",
+  "theme_color": "#2450d6",
+  "categories": ["music", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tune at 432 Hz", "short_name": "432 Hz", "url": "./?a4=432" },
+    { "name": "Tune at 434 Hz", "short_name": "434 Hz", "url": "./?a4=434" },
+    { "name": "Tune at 440 Hz", "short_name": "440 Hz", "url": "./?a4=440" }
+  ]
+}

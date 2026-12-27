@@ -101,7 +101,10 @@ with blue ink, so the answer can be seen from across a room and does not rely on
 
 - `manifest.webmanifest` with relative `start_url` and `scope`, an `id` of `plumb-tuner`, `standalone` display, icons
   at 192 and 512 px plus a 512 px maskable one, and shortcuts for 432, 434 and 440 Hz.
-- A service worker precaches every built file. Pages come from the cache first. A new version waits
+- A service worker precaches every built file, each checked against the hash made at build time, so a
+  host that serves a mix of old and new files can never leave a broken offline copy. The old version stays
+  until a full matching set arrives. A host that rewrites HTML therefore never gets an offline copy.
+  Pages come from the cache first. A new version waits
   until the user presses Reload in the update bar. Old caches of this app are deleted, and no others.
 - The build works from any folder of any https host, because every address is relative.
 
@@ -109,7 +112,8 @@ with blue ink, so the answer can be seen from across a room and does not rely on
 
 - `src/pwa.ts` exports `setupPwa({ onUpdate, onInstallable })`. `onUpdate(apply)` is called when a
   new version waits, and `apply()` switches to it and reloads. `onInstallable(install)` is called
-  with a function that opens the browser's install dialog, or with null once installed.
+  with a function that opens the browser's install dialog, or with null once it has been opened or
+  the app is installed.
   It registers `./sw.js` in production builds only and never throws.
 - `src/audio.ts` exports `AudioEngine` and `MicError`. `src/settings.ts` exports `Settings`,
   `loadSettings`, `saveSettings`. `src/dial.ts` exports `Dial`.
