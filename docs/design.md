@@ -96,7 +96,7 @@ with blue ink, so the answer can be seen from across a room and does not rely on
 
 ## Offline and install
 
-- `manifest.webmanifest` with relative `start_url`, `scope` and `id`, `standalone` display, icons
+- `manifest.webmanifest` with relative `start_url` and `scope`, an `id` of `plumb-tuner`, `standalone` display, icons
   at 192 and 512 px plus a 512 px maskable one, and shortcuts for 432, 434 and 440 Hz.
 - A service worker precaches every built file. Pages come from the cache first. A new version waits
   until the user presses Reload in the update bar. Old caches of this app are deleted, and no others.
