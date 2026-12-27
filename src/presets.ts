@@ -6,10 +6,18 @@ export interface Preset {
   tuning: string;
   /** MIDI notes in playing order, lowest-sounding side first. Empty means chromatic. */
   strings: number[];
+  /** Players spell this tuning with flats, so it shows flats whatever the setting. */
+  flats: boolean;
 }
 
 function preset(id: string, instrument: string, tuning: string, strings: string): Preset {
-  return { id, instrument, tuning, strings: strings ? strings.split(' ').map(parseNote) : [] };
+  return {
+    id,
+    instrument,
+    tuning,
+    strings: strings ? strings.split(' ').map(parseNote) : [],
+    flats: strings.includes('b'),
+  };
 }
 
 export const PRESETS: readonly Preset[] = [

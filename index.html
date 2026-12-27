@@ -62,7 +62,11 @@
         <div id="strings" class="strings" role="group" aria-label="Strings" hidden></div>
         <div id="stepper" class="stepper" role="group" aria-label="Note of the reference tone">
           <button id="tone-down" type="button" aria-label="One note lower">−</button>
-          <output id="tone-note"></output>
+          <div>
+            <!-- The group's own name says this to screen readers. -->
+            <span class="stepper-label" aria-hidden="true">Reference tone</span>
+            <output id="tone-note"></output>
+          </div>
           <button id="tone-up" type="button" aria-label="One note higher">+</button>
         </div>
         <div class="dials">
@@ -93,8 +97,9 @@
       >
       <h3>How to tune</h3>
       <p>
-        Play one string and let it ring. If the line leans left the note is low, so tighten the string. If it leans
-        right the note is high, so loosen it. When it hangs straight and reads “In tune”, move on to the next.
+        Choose your instrument under Tuning to see its strings. Play one string and let it ring. If the line leans
+        left the note is low, so tighten the string. If it leans right the note is high, so loosen it. When it hangs
+        straight and reads “In tune”, move on to the next.
       </p>
       <p>Tap a string to stay on it. Tap it again, or Auto, to follow whatever you play.</p>
       <h3>Install Plumb</h3>

@@ -273,6 +273,61 @@ describe('strings', () => {
     expect(stringButton('A2').textContent).toBe('A2');
   });
 
+  it('takes the mark away when the string is clearly out for half a second, and gives it back', async () => {
+    await listen();
+    await choose('preset', 'guitar');
+    const mark = () => stringButton('A2').textContent;
+    await play('A2', 0, 432, 1500);
+    expect(mark()).toBe('A2, in tune');
+
+    await play('A2', 4.5, 432, 1500); // Out of tune, but not by more than 2 cents.
+    expect([text('advice'), mark()]).toEqual(['Loosen the string', 'A2, in tune']);
+
+    // The median of seven readings follows within 0.15 s.
+    await play('A2', 8, 432, 480);
+    expect([text('detail')!.slice(0, 6), mark()]).toEqual(['8 cent', 'A2, in tune']);
+    await pass(220);
+    expect(mark()).toBe('A2');
+
+    await play('A2', 0);
+    expect([text('advice'), mark()]).toEqual(['In tune', 'A2, in tune']);
+    expect(audio.oscillators).toHaveLength(2); // One chime has two notes: it did not sound again.
+
+    await play('D3', 8, 432, 1500);
+    expect([text('note'), mark()]).toEqual(['D', 'A2, in tune']);
+  });
+
+  it('does not count the time of a reference tone towards taking the mark away', async () => {
+    await listen();
+    await choose('preset', 'guitar');
+    await play('A2', 0, 432, 1500);
+    await play('A2', 8, 432, 400);
+    await press('tone');
+    await pass(1000);
+    await press('tone');
+    await pass(700); // Listening goes on 0.37 s after the tone.
+    expect(text('advice')).toBe('Loosen the string');
+    expect(stringButton('A2').textContent).toBe('A2, in tune');
+    await pass(300);
+    expect(stringButton('A2').textContent).toBe('A2');
+  });
+
+  it.each([false, true])('spells half step down with flats, setting %s', async (flats) => {
+    await listen();
+    if (flats) await press('flats');
+    await choose('preset', 'guitar-half-down');
+    const names = stringButtons().map((b) => b.textContent);
+    expect(names).toEqual(['Auto', 'E♭2', 'A♭2', 'D♭3', 'G♭3', 'B♭3', 'E♭4']);
+    await play('Ab2', -20, 432, 2000);
+    expect([text('note'), text('accidental'), text('tone')]).toEqual(['A', '♭', 'Play A♭2']);
+    expect(text('spoken')).toBe('A flat 2, Tighten the string');
+
+    await choose('preset', 'chromatic');
+    await play('Ab2', -20, 432, 2000);
+    expect(text('note')! + text('accidental')).toBe(flats ? 'A♭' : 'G♯');
+    expect(text('spoken')).toBe(`${flats ? 'A flat' : 'G sharp'} 2, Raise the pitch`);
+  });
+
   it('forgets the marks when the tuning changes', async () => {
     await listen();
     await choose('preset', 'violin');
@@ -417,6 +472,13 @@ describe('reference tone and chime', () => {
     expect(text('tone-note')).toBe('C8');
     for (let i = 0; i < 100; i++) $('tone-down').click();
     expect(text('tone-note')).toBe('C1');
+  });
+
+  it('labels the stepper on screen, and once for screen readers', async () => {
+    await open();
+    const label = [...$('stepper').querySelectorAll('span')].find((s) => s.textContent === 'Reference tone')!;
+    expect(label.getAttribute('aria-hidden')).toBe('true');
+    expect($('stepper').getAttribute('aria-label')).toBe('Note of the reference tone');
   });
 
   it('chimes once in the reference in use, and the note that settled stays lit meanwhile', async () => {

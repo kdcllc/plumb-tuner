@@ -3,18 +3,19 @@ import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
 import { AudioEngine, MicError, type MicProblem } from './audio';
 import { Dial } from './dial';
-import { A4_MAX, A4_MIDI, A4_MIN, midiToFrequency, noteName, parseNote } from './notes';
+import { A4_MAX, A4_MIDI, A4_MIN, midiToFrequency, noteName, parseNote, type NoteName } from './notes';
 import { PitchDetector } from './pitch';
 import { findPreset, PRESETS } from './presets';
 import { setupPwa } from './pwa';
 import { loadSettings, saveSettings, TOLERANCES, type Settings } from './settings';
-import { Tuner, type TunerView } from './tuner';
+import { CLEARLY_OUT, Tuner, type TunerView } from './tuner';
 
 const COMMON_A4 = [415, 432, 434, 440, 442];
 const TONE_LOWEST = parseNote('C1');
 const TONE_HIGHEST = parseNote('C8');
 const READ_MS = 32; // about 30 readings a second
 const SPEAK_MS = 1500;
+const UNMARK_MS = 500; // clearly out of tune for this long takes a string's mark away
 
 interface Panel {
   title: string;
@@ -112,9 +113,12 @@ let wanted = false;
 let asking = false;
 let problem: MicProblem | 'lost' | null = null;
 
-let strings = findPreset(settings.preset).strings;
+let tuning = findPreset(settings.preset);
+let strings = tuning.strings;
 let picked: number | null = null;
 const done = new Set<number>();
+/** Which string is clearly out of tune, and since when. */
+let astray: { string: number; since: number } | null = null;
 let stepperNote = A4_MIDI;
 /** The note of the reference tone that sounds, or sounded last. */
 let toneNote = A4_MIDI;
@@ -232,11 +236,21 @@ function hear(now: number): void {
   view = tuner.update(detector.detect(samples), now);
   if (view.target !== null && view.target !== before) dial.clearTrace();
   if (view.stringIndex !== null) toneString = null;
-  if (view.justSettled) {
-    if (view.stringIndex !== null) done.add(view.stringIndex);
-    if (settings.chime) audio.chime(settings.a4);
-  }
+  markString(view, now);
+  if (view.justSettled && settings.chime) audio.chime(settings.a4);
   render();
+}
+
+/** Marks a string that is in tune, and takes the mark away once it is clearly not. */
+function markString({ state, stringIndex, cents, inTune }: TunerView, now: number): void {
+  const out = state === 'live' && Math.abs(cents) > settings.tolerance + CLEARLY_OUT;
+  if (stringIndex === null || !out) {
+    astray = null;
+    if (stringIndex !== null && state === 'live' && inTune) done.add(stringIndex);
+    return;
+  }
+  if (astray?.string !== stringIndex) astray = { string: stringIndex, since: now };
+  if (now - astray.since >= UNMARK_MS) done.delete(stringIndex);
 }
 
 function tunerOptions() {
@@ -247,12 +261,14 @@ function tunerOptions() {
 function retune(): void {
   tuner.configure(tunerOptions());
   view = null;
+  astray = null;
   dial.clearTrace();
 }
 
 function forgetNote(): void {
   tuner.reset();
   view = null;
+  astray = null;
   dial.clearTrace();
 }
 
@@ -260,7 +276,8 @@ function forgetNote(): void {
 
 presetSelect.addEventListener('change', () => {
   settings.preset = presetSelect.value;
-  strings = findPreset(settings.preset).strings;
+  tuning = findPreset(settings.preset);
+  strings = tuning.strings;
   picked = null;
   toneString = null; // The new tuning may have fewer strings.
   done.clear();
@@ -496,7 +513,7 @@ function renderPanel(panel: Panel | null): void {
 }
 
 function showReading(note: number | null, advice: string, detail: string): void {
-  const { name, octave } = note === null ? { name: '', octave: '' } : noteName(note, settings.flats);
+  const { name, octave } = note === null ? { name: '', octave: '' } : nameOf(note);
   setText('note', name.slice(0, 1));
   setText('accidental', name.slice(1));
   setText('octave', settings.octaves ? String(octave) : '');
@@ -530,7 +547,7 @@ function buildStrings(): void {
   stringsRow.replaceChildren(
     button(null, new Text('Auto')),
     ...strings.map((note, index) => {
-      const { name, octave } = noteName(note, settings.flats);
+      const { name, octave } = nameOf(note);
       return button(
         index,
         new Text(name.slice(0, 1)),
@@ -602,13 +619,18 @@ function keepAwake(on: boolean): void {
   }
 }
 
+/** Some tunings are always spelled with flats. For the others the setting decides. */
+function nameOf(note: number): NoteName {
+  return noteName(note, tuning.flats || settings.flats);
+}
+
 function fullName(note: number): string {
-  const { name, octave } = noteName(note, settings.flats);
+  const { name, octave } = nameOf(note);
   return `${name}${octave}`;
 }
 
 function spokenName(note: number): string {
-  const { name, octave } = noteName(note, settings.flats);
+  const { name, octave } = nameOf(note);
   const words = name.replace('♯', ' sharp').replace('♭', ' flat');
   return settings.octaves ? `${words} ${octave}` : words;
 }

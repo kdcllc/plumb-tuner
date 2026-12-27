@@ -37,14 +37,17 @@ is in tune. The name, artwork, words and code are original. Nothing is taken fro
 - With strings: the nearest string, or the one picked by hand. Within one unbroken note (no gap over
   250 ms) the current
   string is kept until another is 0.3 semitone closer, and a new note starts fresh.
-- In tune: within the tolerance (2, 3 or 5 cents, default 3) for half a second. It ends 2 cents
-  outside the tolerance.
+- In tune: within the tolerance (2, 3 or 5 cents, default 3) for half a second. It ends when
+  the reading has been outside the tolerance for a quarter of a second, or at once when it is more
+  than 2 cents outside. The chime sounds once per note and
+  target, however often the note comes and goes.
 - After a note fades it stays on screen, dimmed, for 2.5 seconds.
 
 ## Tunings
 
 Chromatic; guitar standard, drop D, half step down, open G, DADGAD; 7-string guitar; 4 and
 5-string bass; ukulele; mandolin; 5-string banjo; violin; viola; cello.
+A tuning that players spell with flats, such as half step down, shows flats whatever the setting.
 
 ## Screen
 
@@ -59,8 +62,10 @@ States of `#tuner[data-state]`: `off`, `asking`, `problem`, `ready` (listening, 
   the last three seconds rises behind the weight.
 - **Strings**: "Auto" and one button per string. Tapping a string stays on it, and tapping it
   again or tapping Auto goes back. A string that has settled in tune is marked done, in text for
-  screen readers too. Marks clear when the tuning or A4 changes.
-- **Chromatic**: a stepper picks the note of the reference tone (default A4, from C1 to C8).
+  screen readers too. The mark goes when that string is heard
+  more than 2 cents outside the tolerance for half a second, and all marks go when the tuning or A4
+  changes.
+- **Chromatic**: a stepper, visibly labelled "Reference tone", picks the note of the reference tone (default A4, from C1 to C8).
 - **Dials**: native selects for tuning and A4 pitch, and a button that plays the reference tone of
   the picked string, else the string being tuned, else the string of the last tone, else the
   first; in chromatic the stepper's note.

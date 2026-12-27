@@ -454,6 +454,16 @@ main {
   font-size: 1.75rem;
 }
 
+.stepper-label,
+#tone-note {
+  display: block;
+  line-height: 1.2;
+}
+
+.stepper-label {
+  font-size: 0.875rem;
+}
+
 #tone-note {
   font-size: 1.5rem;
   font-weight: 700;

@@ -80,24 +80,72 @@ describe('Tuner', () => {
     expect(views.filter((v) => v.justSettled)).toHaveLength(1);
   });
 
-  it('is not in tune just outside the tolerance, and leaves once clearly out', () => {
-    const tuner = new Tuner(base);
-    expect(last(play(tuner, heard(midiToFrequency(69.04, 432)), 1500)).inTune).toBe(false);
-    expect(last(play(tuner, heard(midiToFrequency(69.0, 432)), 1500, 2000)).inTune).toBe(true);
-    expect(last(play(tuner, heard(midiToFrequency(69.04, 432)), 500, 3500)).inTune).toBe(true);
-    expect(last(play(tuner, heard(midiToFrequency(69.08, 432)), 500, 4000)).inTune).toBe(false);
-  });
-
-  it.each([2, 3, 5])('keeps to a tolerance of %i cents, on both sides', (tolerance) => {
-    const settles = (tuner: Tuner, cents: number, from = 0) =>
-      last(play(tuner, heard(midiToFrequency(69 + cents / 100, 432)), 1000, from)).inTune;
-    for (const side of [-1, 1]) {
-      expect(settles(new Tuner({ ...base, tolerance }), side * (tolerance + 0.05))).toBe(false);
+  describe.each([2, 3, 5])('with a tolerance of %i cents', (tolerance) => {
+    /** A tuner fed every 10 ms, by cents from A4, and how far outside the tolerance each view is. */
+    const start = () => {
       const tuner = new Tuner({ ...base, tolerance });
-      expect(settles(tuner, side * (tolerance - 0.05))).toBe(true);
-      expect(settles(tuner, side * (tolerance + 1.95), 1000)).toBe(true);
-      expect(settles(tuner, side * (tolerance + 2.05), 2000)).toBe(false);
-    }
+      let now = 0;
+      return (cents: number | null, ms: number) => {
+        const reading = cents === null ? null : heard(midiToFrequency(69 + cents / 100, 432));
+        const views = play(tuner, reading, ms, now, 10);
+        now += ms;
+        return views.map((v) => ({ ...v, outside: Math.abs(v.cents) - tolerance }));
+      };
+    };
+
+    it.each([-1, 1])('settles only within it, side %i', (side) => {
+      expect(start()(side * (tolerance + 0.05), 1000).some((v) => v.inTune)).toBe(false);
+      expect(last(start()(side * (tolerance - 0.05), 1000)).inTune).toBe(true);
+    });
+
+    it.each([
+      [-1, 0.05],
+      [1, 0.05],
+      [-1, 1.95],
+      [1, 1.95],
+    ])('leaves after 250 ms outside it, side %i by %f cents', (side, by) => {
+      const feed = start();
+      expect(last(feed(side * (tolerance - 0.05), 1000)).inTune).toBe(true);
+      const views = feed(side * (tolerance + by), 1000);
+      const out = views.findIndex((v) => v.outside > 0);
+      expect(out).toBeGreaterThan(0);
+      expect(views.findIndex((v) => !v.inTune) - out).toBe(25);
+      expect(last(views).inTune).toBe(false);
+    });
+
+    it.each([-1, 1])('leaves at once when more than 2 cents outside it, side %i', (side) => {
+      const feed = start();
+      expect(last(feed(0, 1000)).inTune).toBe(true);
+      const views = feed(side * (tolerance + 2.05), 1000);
+      const out = views.findIndex((v) => v.outside > 2);
+      expect(out).toBeGreaterThan(0);
+      expect(views.findIndex((v) => !v.inTune)).toBe(out);
+    });
+
+    it('stays through short moments outside it, however many', () => {
+      const feed = start();
+      feed(0, 1000);
+      for (let i = 0; i < 5; i++) {
+        const views = [...feed(tolerance + 1, 200), ...feed(0, 200)];
+        expect(views.some((v) => v.outside > 0)).toBe(true);
+        expect(views.every((v) => v.inTune)).toBe(true);
+      }
+    });
+
+    it('settles once per note, however often the note comes and goes', () => {
+      const feed = start();
+      const firsts = (views: TunerView[]) => views.filter((v) => v.justSettled).length;
+      expect(firsts(feed(0, 1000))).toBe(1);
+      for (const by of [0.5, 1.5, 3]) {
+        expect(last(feed(tolerance + by, 500)).inTune).toBe(false);
+        const back = feed(0, 1000);
+        expect(last(back).inTune).toBe(true);
+        expect(firsts(back)).toBe(0);
+      }
+      feed(null, 500);
+      expect(firsts(feed(0, 1000))).toBe(1); // After a silence it is a new note,
+      expect(firsts(feed(200, 1000))).toBe(1); // and after a jump.
+    });
   });
 
   it('moves on to the next chromatic note only past 60 cents', () => {
@@ -295,6 +343,22 @@ describe('Tuner', () => {
     expect(last(play(tuner, null, 500, 500)).state).toBe('idle');
     const hum = play(new Tuner(base), heard(60, 0.0012), 60_000);
     expect(last(hum).state).toBe('idle');
+  });
+
+  it('chimes again at the next note after a slow slide with no silence', () => {
+    const tuner = new Tuner(base);
+    const d3 = parseNote('D3');
+    const at = (midi: number) => heard(midiToFrequency(midi, 432));
+    const settled = (views: TunerView[]) => views.filter((v) => v.justSettled).map((v) => v.target);
+    expect(settled(play(tuner, at(d3), 1000))).toEqual([d3]);
+
+    const views: TunerView[] = [];
+    let now = 1000;
+    for (let step = 1; step <= 20; step++, now += FRAME) {
+      views.push(tuner.update(at(d3 + step / 10), now));
+    }
+    views.push(...play(tuner, at(parseNote('E3')), 1000, now));
+    expect(settled(views)).toEqual([parseNote('E3')]);
   });
 
   it('keeps the last note on screen for a moment, then clears it', () => {

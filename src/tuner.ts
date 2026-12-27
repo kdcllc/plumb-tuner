@@ -27,7 +27,7 @@ export interface TunerView {
   frequency: number;
   targetFrequency: number;
   inTune: boolean;
-  /** True on the single update where the note settles in tune. */
+  /** True on the update where the note first settles in tune: once per note. */
   justSettled: boolean;
 }
 
@@ -40,6 +40,9 @@ const HOLD_MS = 2500;
 const LIVE_GAP_MS = 250;
 const MISSED_MS = 100; // the most silence one update can stand for
 const SETTLE_MS = 500;
+const LEAVE_MS = 250; // outside the tolerance for this long is out of tune
+/** Cents outside the tolerance that are clearly out, whatever the time. */
+export const CLEARLY_OUT = 2;
 const FLOOR_DOUBLING_MS = 20_000; // the quickest the noise floor can double
 const SWITCH_NOTE = 0.6; // semitones off before a chromatic reading moves to the next note
 
@@ -63,7 +66,10 @@ export class Tuner {
   /** Time covered by updates without a note since the last one that had one, slips included. */
   private silence = 0;
   private withinSince: number | null = null;
+  private outsideSince: number | null = null;
   private settled = false;
+  /** This note has settled before. */
+  private announced = false;
   private noiseFloor = MIN_RMS;
   private lastUpdate: number | null = null;
   private view: TunerView = IDLE;
@@ -80,8 +86,8 @@ export class Tuner {
     this.pending = [];
     this.target = null;
     this.stringIndex = null;
-    this.withinSince = null;
-    this.settled = false;
+    this.unsettle();
+    this.announced = false;
     this.lastHeard = -Infinity;
     this.silence = 0;
     this.view = IDLE;
@@ -173,7 +179,13 @@ export class Tuner {
     this.pending = [];
     this.target = null;
     this.stringIndex = null;
+    this.unsettle();
+    this.announced = false;
+  }
+
+  private unsettle(): void {
     this.withinSince = null;
+    this.outsideSince = null;
     this.settled = false;
   }
 
@@ -191,29 +203,29 @@ export class Tuner {
       this.target = strings[index]!;
     }
     if (before !== null && before !== this.target) {
-      this.withinSince = null;
-      this.settled = false;
+      this.unsettle();
+      this.announced = false;
     }
   }
 
+  /** Keeps `settled` up to date. True if the note settles for the first time. */
   private judge(cents: number, now: number): boolean {
-    const off = Math.abs(cents);
-    if (this.settled) {
-      // A little slack on the way out, so the display does not flicker at the edge.
-      if (off > this.options.tolerance + 2) {
-        this.settled = false;
-        this.withinSince = null;
-      }
-      return false;
-    }
-    if (off > this.options.tolerance) {
+    const outside = Math.abs(cents) - this.options.tolerance;
+    if (outside > 0) {
       this.withinSince = null;
+      this.outsideSince ??= now;
+      // A moment's slack, so the display does not flicker at the edge.
+      if (outside > CLEARLY_OUT || now - this.outsideSince >= LEAVE_MS) this.settled = false;
       return false;
     }
+    this.outsideSince = null;
+    if (this.settled) return false;
     this.withinSince ??= now;
     if (now - this.withinSince < SETTLE_MS) return false;
     this.settled = true;
-    return true;
+    const first = !this.announced;
+    this.announced = true;
+    return first;
   }
 
   private fade(now: number): TunerView {
@@ -222,6 +234,7 @@ export class Tuner {
     if (silence < LIVE_GAP_MS) return (this.view = { ...this.view, justSettled: false });
     if (silence < HOLD_MS) {
       this.withinSince = null;
+      this.outsideSince = null;
       return (this.view = { ...this.view, state: 'held', justSettled: false });
     }
     this.reset();
