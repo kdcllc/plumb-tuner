@@ -28,11 +28,14 @@ is in tune. The name, artwork, words and code are original. Nothing is taken fro
 ## Following a note
 
 - A reading counts when clarity is at least 0.9 and it is louder than the room: at least 0.0006
-  RMS, and 2.5 times the running noise floor to start or 1.4 times to continue.
+  RMS, and 2.5 times the running noise floor to start or 1.4 times to continue. The floor drops at
+  once in a quieter moment and rises by time, not by call: doubling takes at least 20 seconds, and
+  it holds still while a note sounds, so a long bowed or blown note is never lost.
 - The shown pitch is the median of the last seven readings. A reading more than 0.8 semitone away
   is a slip until three in a row agree, and then it is a new note.
 - Chromatic: the target is the nearest note, and moves on only past 60 cents.
-- With strings: the nearest string, or the one picked by hand.
+- With strings: the nearest string, or the one picked by hand. Within one unbroken note the current
+  string is kept until another is 0.3 semitone closer, and a new note starts fresh.
 - In tune: within the tolerance (2, 3 or 5 cents, default 3) for half a second. It ends 2 cents
   outside the tolerance.
 - After a note fades it stays on screen, dimmed, for 2.5 seconds.
