@@ -15,6 +15,7 @@ const TONE_LOWEST = parseNote('C1');
 const TONE_HIGHEST = parseNote('C8');
 const READ_MS = 32; // about 30 readings a second
 const SPEAK_MS = 1500;
+const OTHER_STRING = 100; // cents: further off is most likely another string, and leaves the mark
 const UNMARK_MS = 500; // clearly out of tune for this long takes a string's mark away
 
 interface Panel {
@@ -243,7 +244,8 @@ function hear(now: number): void {
 
 /** Marks a string that is in tune, and takes the mark away once it is clearly not. */
 function markString({ state, stringIndex, cents, inTune }: TunerView, now: number): void {
-  const out = state === 'live' && Math.abs(cents) > settings.tolerance + CLEARLY_OUT;
+  const off = Math.abs(cents);
+  const out = state === 'live' && off > settings.tolerance + CLEARLY_OUT && off <= OTHER_STRING;
   if (stringIndex === null || !out) {
     astray = null;
     if (stringIndex !== null && state === 'live' && inTune) done.add(stringIndex);
@@ -569,7 +571,7 @@ function renderStrings(heard: TunerView | null): void {
     const settled = index !== null && done.has(index);
     button.classList.toggle('done', settled);
     const note = button.querySelector('.face > :last-child')!;
-    const text = settled ? ', in tune' : '';
+    const text = settled ? ', tuned' : '';
     if (note.textContent !== text) note.textContent = text;
   });
 }

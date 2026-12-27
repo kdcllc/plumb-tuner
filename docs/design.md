@@ -61,10 +61,10 @@ States of `#tuner[data-state]`: `off`, `asking`, `problem`, `ready` (listening, 
 - **Plumb line**: an SVG. 50 cents is 30 degrees. A band marks the tolerance. A chalk trace of
   the last three seconds rises behind the weight.
 - **Strings**: "Auto" and one button per string. Tapping a string stays on it, and tapping it
-  again or tapping Auto goes back. A string that has settled in tune is marked done, in text for
-  screen readers too. The mark goes when that string is heard
-  more than 2 cents outside the tolerance for half a second, and all marks go when the tuning or A4
-  changes.
+  again or tapping Auto goes back. A string that has settled in tune is marked as tuned, in text for
+  screen readers too. The mark means "done", not "in tune now". It goes when that string is heard
+  more than 2 cents outside the tolerance but within a semitone of its note for half a second
+  (further off is most likely another string), and all marks go when the tuning or A4 changes.
 - **Chromatic**: a stepper, visibly labelled "Reference tone", picks the note of the reference tone (default A4, from C1 to C8).
 - **Dials**: native selects for tuning and A4 pitch, and a button that plays the reference tone of
   the picked string, else the string being tuned, else the string of the last tone, else the

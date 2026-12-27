@@ -267,7 +267,7 @@ describe('strings', () => {
     await play('A2', 30);
     expect(text('advice')).toBe('Loosen the string');
     await play('A2', 0);
-    expect(stringButton('A2').textContent).toBe('A2, in tune');
+    expect(stringButton('A2').textContent).toBe('A2, tuned');
 
     await choose('a4', '440');
     expect(stringButton('A2').textContent).toBe('A2');
@@ -278,23 +278,34 @@ describe('strings', () => {
     await choose('preset', 'guitar');
     const mark = () => stringButton('A2').textContent;
     await play('A2', 0, 432, 1500);
-    expect(mark()).toBe('A2, in tune');
+    expect(mark()).toBe('A2, tuned');
 
     await play('A2', 4.5, 432, 1500); // Out of tune, but not by more than 2 cents.
-    expect([text('advice'), mark()]).toEqual(['Loosen the string', 'A2, in tune']);
+    expect([text('advice'), mark()]).toEqual(['Loosen the string', 'A2, tuned']);
 
     // The median of seven readings follows within 0.15 s.
     await play('A2', 8, 432, 480);
-    expect([text('detail')!.slice(0, 6), mark()]).toEqual(['8 cent', 'A2, in tune']);
+    expect([text('detail')!.slice(0, 6), mark()]).toEqual(['8 cent', 'A2, tuned']);
     await pass(220);
     expect(mark()).toBe('A2');
 
     await play('A2', 0);
-    expect([text('advice'), mark()]).toEqual(['In tune', 'A2, in tune']);
+    expect([text('advice'), mark()]).toEqual(['In tune', 'A2, tuned']);
     expect(audio.oscillators).toHaveLength(2); // One chime has two notes: it did not sound again.
 
     await play('D3', 8, 432, 1500);
-    expect([text('note'), mark()]).toEqual(['D', 'A2, in tune']);
+    expect([text('note'), mark()]).toEqual(['D', 'A2, tuned']);
+  });
+
+  it('keeps the mark when the sound is more than a semitone away, most likely another string', async () => {
+    await listen();
+    await choose('preset', 'guitar');
+    await play('D3', 0, 432, 1500);
+    expect(stringButton('D3').textContent).toBe('D3, tuned');
+
+    await play('D3', 180); // A slack E or G string, still nearest to D3.
+    expect([text('note'), text('detail')!.slice(0, 8)]).toEqual(['D', '180 cent']);
+    expect(stringButton('D3').textContent).toBe('D3, tuned');
   });
 
   it('does not count the time of a reference tone towards taking the mark away', async () => {
@@ -307,7 +318,7 @@ describe('strings', () => {
     await press('tone');
     await pass(700); // Listening goes on 0.37 s after the tone.
     expect(text('advice')).toBe('Loosen the string');
-    expect(stringButton('A2').textContent).toBe('A2, in tune');
+    expect(stringButton('A2').textContent).toBe('A2, tuned');
     await pass(300);
     expect(stringButton('A2').textContent).toBe('A2');
   });
@@ -332,7 +343,7 @@ describe('strings', () => {
     await listen();
     await choose('preset', 'violin');
     await play('G3', 0);
-    expect(stringButton('G3').textContent).toBe('G3, in tune');
+    expect(stringButton('G3').textContent).toBe('G3, tuned');
     await choose('preset', 'mandolin');
     expect(stringButton('G3').textContent).toBe('G3');
   });

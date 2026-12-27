@@ -27,7 +27,7 @@ export interface TunerView {
   frequency: number;
   targetFrequency: number;
   inTune: boolean;
-  /** True on the update where the note first settles in tune: once per note. */
+  /** True on the update where the note first settles in tune: once per note and target. */
   justSettled: boolean;
 }
 
@@ -68,7 +68,7 @@ export class Tuner {
   private withinSince: number | null = null;
   private outsideSince: number | null = null;
   private settled = false;
-  /** This note has settled before. */
+  /** It has settled before: once per note and target. */
   private announced = false;
   private noiseFloor = MIN_RMS;
   private lastUpdate: number | null = null;
