@@ -34,7 +34,8 @@ is in tune. The name, artwork, words and code are original. Nothing is taken fro
 - The shown pitch is the median of the last seven readings. A reading more than 0.8 semitone away
   is a slip until three in a row agree, and then it is a new note.
 - Chromatic: the target is the nearest note, and moves on only past 60 cents.
-- With strings: the nearest string, or the one picked by hand. Within one unbroken note the current
+- With strings: the nearest string, or the one picked by hand. Within one unbroken note (no gap over
+  250 ms) the current
   string is kept until another is 0.3 semitone closer, and a new note starts fresh.
 - In tune: within the tolerance (2, 3 or 5 cents, default 3) for half a second. It ends 2 cents
   outside the tolerance.
@@ -81,6 +82,9 @@ States of `#tuner[data-state]`: `off`, `asking`, `problem`, `ready` (listening, 
 
 The ground is one flat field of chalk blue. When a note is in tune the field flips to near white
 with blue ink, so the answer can be seen from across a room and does not rely on hue.
+
+Before the microphone is on, or when it has a problem, there is no reading: the plumb line hangs
+straight in the upper part of the screen and the panel with the next step stands below it.
 
 | Token | Light | Light, in tune | Dark | Dark, in tune |
 |-------|-------|----------------|------|---------------|

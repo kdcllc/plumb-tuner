@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Plumb: tuner at 432, 434, 440 Hz and more</title>
+    <meta
+      name="description"
+      content="A free instrument tuner that starts at A4 = 432 Hz. Set any reference from 400 to 480 Hz, tune by string or by ear, and use it offline."
+    />
+    <meta name="theme-color" content="#2450d6" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Plumb" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <div id="page" class="page">
+      <div class="update" role="status">
+        <div id="update" class="update-bar" hidden>
+          <span>A new version is ready.</span>
+          <button id="reload" type="button">Reload</button>
+        </div>
+      </div>
+
+      <header>
+        <h1>Plumb</h1>
+        <button id="open-settings" type="button" aria-controls="settings" aria-expanded="false">Settings</button>
+      </header>
+
+      <main id="tuner" data-state="off" tabindex="-1">
+        <section id="reading" class="reading" aria-label="Current note">
+          <p class="note">
+            <span id="note"></span><span class="marks"><span id="accidental"></span><span id="octave"></span></span>
+          </p>
+          <p id="advice" class="advice"></p>
+          <p id="detail" class="detail"></p>
+        </section>
+
+        <div class="stage">
+          <section id="mic" class="mic" aria-labelledby="mic-title">
+            <h2 id="mic-title">Let Plumb hear your instrument</h2>
+            <p id="mic-text">The sound is analysed on this device and never recorded or sent anywhere.</p>
+            <button id="mic-start" type="button">Turn on microphone</button>
+          </section>
+          <svg class="plumb" viewBox="30 0 340 300" aria-hidden="true">
+            <path id="zone" />
+            <g id="ticks"></g>
+            <path id="trace" />
+            <g id="line">
+              <line x1="200" y1="4" x2="200" y2="196" />
+              <path class="bob" d="M193 190h14v10h9c4 0 6 3 6 6v14c0 14-14 24-22 38c-8-14-22-24-22-38v-14c0-3 2-6 6-6h9z" />
+            </g>
+            <circle class="pivot" cx="200" cy="4" r="4" />
+          </svg>
+        </div>
+        <p id="spoken" class="visually-hidden" role="status"></p>
+      </main>
+
+      <section class="controls" aria-label="Tuning">
+        <div id="strings" class="strings" role="group" aria-label="Strings" hidden></div>
+        <div id="stepper" class="stepper" role="group" aria-label="Note of the reference tone">
+          <button id="tone-down" type="button" aria-label="One note lower">−</button>
+          <output id="tone-note"></output>
+          <button id="tone-up" type="button" aria-label="One note higher">+</button>
+        </div>
+        <div class="dials">
+          <label class="pick wide">Tuning<select id="preset"></select></label>
+          <label class="pick">A4 pitch<select id="a4"></select></label>
+          <button id="tone" type="button"></button>
+        </div>
+      </section>
+      <noscript>Plumb needs JavaScript to hear and measure notes.</noscript>
+    </div>
+
+    <aside id="settings" class="settings" aria-label="Settings">
+      <div class="settings-head">
+        <h2>Settings</h2>
+        <button id="close-settings" type="button">Done</button>
+      </div>
+      <label class="row pick">Count as in tune within<select id="tolerance"></select></label>
+      <label class="row">Show octave numbers<input id="octaves" type="checkbox" role="switch" /></label>
+      <label class="row">Name notes with flats<input id="flats" type="checkbox" role="switch" /></label>
+      <label class="row">Chime when in tune<input id="chime" type="checkbox" role="switch" /></label>
+      <label class="row">Light up the screen when in tune<input id="glow" type="checkbox" role="switch" /></label>
+      <label class="row pick"
+        >Theme<select id="theme">
+          <option value="system">Match device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+      <h3>How to tune</h3>
+      <p>
+        Play one string and let it ring. If the line leans left the note is low, so tighten the string. If it leans
+        right the note is high, so loosen it. When it hangs straight and reads “In tune”, move on to the next.
+      </p>
+      <p>Tap a string to stay on it. Tap it again, or Auto, to follow whatever you play.</p>
+      <h3>Install Plumb</h3>
+      <p id="install-text" tabindex="-1"></p>
+      <button id="install" type="button" hidden>Install</button>
+    </aside>
+  </body>
+</html>
