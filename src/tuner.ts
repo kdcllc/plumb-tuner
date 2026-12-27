@@ -38,6 +38,7 @@ const JUMP_FRAMES = 3;
 const MEDIAN_FRAMES = 7;
 const HOLD_MS = 2500;
 const LIVE_GAP_MS = 250;
+const MISSED_MS = 100; // the most silence one update can stand for
 const SETTLE_MS = 500;
 const FLOOR_DOUBLING_MS = 20_000; // the quickest the noise floor can double
 const SWITCH_NOTE = 0.6; // semitones off before a chromatic reading moves to the next note
@@ -59,6 +60,8 @@ export class Tuner {
   private target: number | null = null;
   private stringIndex: number | null = null;
   private lastHeard = -Infinity;
+  /** Time covered by updates without a note since the last one that had one, slips included. */
+  private silence = 0;
   private withinSince: number | null = null;
   private settled = false;
   private noiseFloor = MIN_RMS;
@@ -80,13 +83,22 @@ export class Tuner {
     this.withinSince = null;
     this.settled = false;
     this.lastHeard = -Infinity;
+    this.silence = 0;
     this.view = IDLE;
   }
 
   update(reading: PitchReading | null, now: number): TunerView {
     const note = reading !== null && this.isNote(reading, now);
-    this.followRoom(reading?.rms ?? 0, note || this.sounding(now), now);
-    if (!note) return this.fade(now);
+    const elapsed = Math.max(0, now - (this.lastUpdate ?? now));
+    this.lastUpdate = now;
+    this.followRoom(reading?.rms ?? 0, note || this.sounding(now), elapsed);
+    if (!note) {
+      // Listening pauses during our own chime. That time is not silence, so the note goes on after it.
+      this.silence += Math.min(elapsed, MISSED_MS);
+      return this.fade(now);
+    }
+    if (this.silence >= LIVE_GAP_MS) this.startNote([]);
+    this.silence = 0;
 
     // The history is in pitch relative to A4 = 440, whatever the chosen reference.
     // A slip does not count as hearing the note, so a faded note is not brought back by one.
@@ -117,13 +129,12 @@ export class Tuner {
    * The noise floor falls at once and rises slowly, by the time that passed and not
    * by the call. It never rises during a note, so a long note is not lost to it.
    */
-  private followRoom(rms: number, sounding: boolean, now: number): void {
+  private followRoom(rms: number, sounding: boolean, elapsed: number): void {
     // Listening may have been paused. What was not heard says nothing about the room.
-    const elapsed = Math.min(Math.max(0, now - (this.lastUpdate ?? now)), LIVE_GAP_MS);
-    this.lastUpdate = now;
+    const heard = Math.min(elapsed, LIVE_GAP_MS);
     const highest = sounding
       ? this.noiseFloor
-      : this.noiseFloor * 2 ** (elapsed / FLOOR_DOUBLING_MS);
+      : this.noiseFloor * 2 ** (heard / FLOOR_DOUBLING_MS);
     this.noiseFloor = Math.max(MIN_RMS / 2, Math.min(rms, highest));
   }
 

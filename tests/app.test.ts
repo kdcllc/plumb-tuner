@@ -334,6 +334,24 @@ describe('reference tone and chime', () => {
     expect(update).toHaveBeenCalled();
   });
 
+  it.each([
+    [400, 'Hold it there'],
+    [1500, 'In tune'],
+  ])('counts nothing heard before it: %i ms of a note, then half a second anew', async (ms, before) => {
+    await listen();
+    await play('A3', 0, 432, ms);
+    expect(text('advice')).toBe(before);
+    await press('tone');
+    await press('tone');
+    // Listening goes on 0.37 s after the tone.
+    await pass(420);
+    expect([state(), text('advice'), lit()]).toEqual(['live', 'Hold it there', false]);
+    await pass(400);
+    expect(lit()).toBe(false);
+    await pass(200);
+    expect([text('advice'), lit()]).toEqual(['In tune', true]);
+  });
+
   it('plays the picked string, else the one being tuned, else the first', async () => {
     await listen();
     await choose('preset', 'guitar');

@@ -146,6 +146,77 @@ describe('Tuner', () => {
     expect(view.target).toBe(69);
   });
 
+  describe('after a gap', () => {
+    const { strings } = findPreset('guitar-dadgad');
+    const G3 = parseNote('G3');
+    const A3 = parseNote('A3');
+    const at = (midi: number) => heard(midiToFrequency(midi, 432));
+
+    it('chooses the string afresh', () => {
+      const tuner = new Tuner({ ...base, strings });
+      expect(last(play(tuner, at(G3 + 0.5), 500)).stringIndex).toBe(3);
+      play(tuner, null, 500, 500);
+      const view = last(play(tuner, at(A3 - 0.9), 300, 1000));
+      expect(view.stringIndex).toBe(4);
+      expect(view.cents).toBeCloseTo(-90, 1);
+    });
+
+    it.each([
+      [200, 'live', 3],
+      [249, 'live', 3],
+      [250, 'held', 4],
+    ])('%i ms of silence leaves the screen %s and the next reading on string %i', (ms, state, string) => {
+      const tuner = new Tuner({ ...base, strings });
+      expect(last(play(tuner, at(G3 + 0.5), 500, 0, 10)).stringIndex).toBe(3);
+      let view!: TunerView;
+      for (let i = 1; i <= 10; i++) view = tuner.update(null, 490 + (i * ms) / 10);
+      expect(view.state).toBe(state);
+      expect(tuner.update(at(A3 - 0.9), 500 + ms).stringIndex).toBe(string);
+    });
+
+    it.each([
+      [400, false],
+      [1000, true],
+    ])('counts half a second anew, for a note held %i ms before', (ms, settled) => {
+      const tuner = new Tuner(base);
+      expect(last(play(tuner, heard(432), ms)).inTune).toBe(settled);
+      play(tuner, null, 500, ms);
+      const views = play(tuner, heard(432), 1000, ms + 500);
+      const first = views.findIndex((v) => v.inTune);
+      expect(first * FRAME).toBeGreaterThanOrEqual(500);
+      expect(first * FRAME).toBeLessThan(600);
+      expect(views.filter((v) => v.justSettled)).toHaveLength(1);
+    });
+
+    it.each([0, 1])('stays settled through 600 ms without updates, then %i missed frames', (missed) => {
+      const tuner = new Tuner(base);
+      expect(last(play(tuner, heard(432), 1000)).inTune).toBe(true);
+      play(tuner, null, missed * FRAME, 1600);
+      const views = play(tuner, heard(432), 1000, 1600 + missed * FRAME);
+      expect(views.every((v) => v.state === 'live' && v.inTune)).toBe(true);
+      expect(views.some((v) => v.justSettled)).toBe(false);
+    });
+
+    it('takes a slip for sound, not for silence', () => {
+      const tuner = new Tuner(base);
+      expect(last(play(tuner, heard(432), 1000)).inTune).toBe(true);
+      play(tuner, null, 200, 1000);
+      expect(tuner.update(heard(216), 1200).target).toBe(69);
+      play(tuner, null, 200, 1233);
+      expect(tuner.update(heard(432), 1433).inTune).toBe(true);
+    });
+
+    it.each([
+      [0.25, 3],
+      [0.35, 4],
+    ])('within one note, another string %f semitone closer gives string %i', (closer, string) => {
+      const tuner = new Tuner({ ...base, strings });
+      expect(last(play(tuner, at(G3 + 0.5), 500)).stringIndex).toBe(3);
+      const between = (G3 + A3) / 2 + closer / 2;
+      expect(last(play(tuner, at(between), 500, 500)).stringIndex).toBe(string);
+    });
+  });
+
   it('counts a reading from clarity 0.9 and 0.0006 RMS', () => {
     const state = (rms: number, clarity: number) => {
       const tuner = new Tuner(base);

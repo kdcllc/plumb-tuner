@@ -312,6 +312,7 @@ function moveTone(note: number): void {
 
 function playTone(note: number): void {
   toneNote = note;
+  forgetNote(); // What was heard before the tone does not count after it.
   try {
     audio.playTone(midiToFrequency(note, settings.a4));
   } catch (error) {
