@@ -76,7 +76,7 @@ Decision gate: multiple approaches → present tradeoffs and **wait**.
 |---------------|--------|---------------------|
 | Logic (`src/notes.ts`, `src/pitch.ts`, `src/tuner.ts`) | test-ladder | `docs/design.md` |
 | Audio and screen (`src/audio.ts`, `src/main.ts`, `index.html`) | test-ladder | `docs/design.md` |
-| Offline and install (`src/pwa.ts`, `src/sw.ts`, `vite.config.ts`) | test-ladder | `docs/design.md` |
+| Offline and install (`src/pwa.ts`, `src/sw.js`, `vite.config.ts`) | test-ladder | `docs/design.md` |
 
 ## Phase 3 — Goal evaluation (loop until PASS)
 

@@ -90,7 +90,8 @@ this to the whole suite.
 | `src/notes.ts`, `src/presets.ts`, `src/tuner.ts` | `npx vitest run tests/tuner.test.ts` |
 | `src/pitch.ts` | `npx vitest run tests/accuracy tests/tuner.test.ts` |
 | `src/audio.ts`, `src/dial.ts`, `src/settings.ts`, `src/main.ts`, `index.html` | `npx vitest run tests/app.test.ts` |
-| `src/pwa.ts`, `src/sw.ts`, `vite.config.ts`, `public/**` | `npx vitest run tests/offline.test.ts` |
+| `src/pwa.ts`, `src/sw.js`, `vite.config.ts`, `public/**` | `npx vitest run tests/offline.test.ts` |
+| anything that reaches the build | `npx vitest run tests/built.test.ts` |
 
 ### Discover extras
 
