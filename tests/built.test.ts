@@ -25,6 +25,7 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json',
   '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 let folder: string | undefined;
@@ -63,6 +64,7 @@ async function build(outDir: string): Promise<void> {
   await promisify(execFile)(process.execPath, [vite, 'build', ...options], {
     cwd: ROOT,
     env: { ...process.env, NODE_ENV: 'production' },
+    timeout: 50_000, // Under the hook's own limit, so that a hung build is stopped.
   });
 }
 
@@ -289,10 +291,16 @@ describe('the built script', () => {
 });
 
 describe('the built files', () => {
+  it('come with the licence of the font, unchanged', () => {
+    const licence = readFileSync(join(ROOT, 'node_modules/@fontsource/barlow-semi-condensed/LICENSE'));
+    expect(files.get('fonts-license.txt')?.equals(licence)).toBe(true);
+  });
+
   it('name no other host to load from', () => {
     const hosts = new Set<string>();
     for (const [name, content] of files) {
       if (['.png', '.woff2'].includes(extname(name))) continue;
+      if (name === 'fonts-license.txt') continue; // Its text names its authors' pages, and loads nothing.
       const code = content.toString();
       for (const [address] of code.matchAll(/\b[a-z][a-z\d+.-]*:\/\/[^\s"'`()<>\\]+/gi)) hosts.add(address);
       // Without a scheme, as in "//host/file".

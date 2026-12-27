@@ -118,6 +118,8 @@ const done = new Set<number>();
 let stepperNote = A4_MIDI;
 /** The note of the reference tone that sounds, or sounded last. */
 let toneNote = A4_MIDI;
+/** The string of that tone, until a string is heard or the tuning changes. */
+let toneString: number | null = null;
 
 const tuner = new Tuner(tunerOptions());
 let detector: PitchDetector | null = null;
@@ -229,6 +231,7 @@ function hear(now: number): void {
   const before = view?.target ?? null;
   view = tuner.update(detector.detect(samples), now);
   if (view.target !== null && view.target !== before) dial.clearTrace();
+  if (view.stringIndex !== null) toneString = null;
   if (view.justSettled) {
     if (view.stringIndex !== null) done.add(view.stringIndex);
     if (settings.chime) audio.chime(settings.a4);
@@ -259,6 +262,7 @@ presetSelect.addEventListener('change', () => {
   settings.preset = presetSelect.value;
   strings = findPreset(settings.preset).strings;
   picked = null;
+  toneString = null; // The new tuning may have fewer strings.
   done.clear();
   buildStrings();
   retune();
@@ -303,7 +307,7 @@ function stepTone(by: number): void {
 /** What the tone button would play now. */
 function nextToneNote(): number {
   if (strings.length === 0) return stepperNote;
-  return strings[picked ?? view?.stringIndex ?? 0]!;
+  return strings[picked ?? view?.stringIndex ?? toneString ?? 0]!;
 }
 
 function moveTone(note: number): void {
@@ -312,6 +316,7 @@ function moveTone(note: number): void {
 
 function playTone(note: number): void {
   toneNote = note;
+  toneString = picked ?? view?.stringIndex ?? toneString;
   forgetNote(); // What was heard before the tone does not count after it.
   try {
     audio.playTone(midiToFrequency(note, settings.a4));

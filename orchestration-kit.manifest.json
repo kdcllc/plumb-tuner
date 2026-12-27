@@ -23,7 +23,7 @@
   "files": {
     ".claude/ORCHESTRATION.md": "701ad26b02f14ed2a8c14df0eace49201d5395cd4c1724bfd65bd588ade1ab54",
     ".claude/agents/diagnostician.md": "5355589500a1c9a9432c8c53abec0517b0743a97578a1968e41629114ad0a846",
-    ".claude/agents/evaluator.md": "67fdbb68a7971406b72e6a54a6bcbc8e2141ccba5e9ff6d8268026253683d85a",
+    ".claude/agents/evaluator.md": "61a7e436731d382752a3b6271b4f8b01dd0c251f2214243cbece855e2d2473bd",
     ".claude/agents/evidence-collector.md": "1a7f31c6670dd105a59c7deec4787aea4650361c18b93989e0b88c28b5461e5b",
     ".claude/agents/implementer.md": "e455e0efeeccec8c2e3571de27dd16e8b1b75b36837bdb65e92eda43f2a96847",
     ".claude/agents/qa-evaluator.md": "cf8ed64635167ecee418ff1e87308ec7cbd8ceb3a81447d9480e4475611b0757",
@@ -79,7 +79,7 @@
   },
   "answers": {
     "bootstrap": {
-      "auto-fail-sins-evaluator": "- Audio, or anything derived from it, leaving the device (network calls, analytics, storage of recordings)\n- Note or cents maths that ignores the chosen A4 reference, or a hard-coded 440 that reaches the screen\n- Microphone opened without a tap or an existing grant, or kept open while the page is hidden\n- A microphone failure swallowed or shown without a way forward\n- Any name, text, icon, image or code taken from Soundbrenner or another tuner\n- Secrets, e-mail addresses or personal details in any committed file\n- Tests that assert nothing, or that mock the unit under test\n- {{EVALUATOR_AUTO_FAIL_TRIGGERS}}",
+      "auto-fail-sins-evaluator": "- Audio, or anything derived from it, leaving the device (network calls, analytics, storage of recordings)\n- Note or cents maths that ignores the chosen A4 reference, or a hard-coded 440 that reaches the screen\n- Microphone opened without a tap or an existing grant, or kept open while the page is hidden\n- A microphone failure swallowed or shown without a way forward\n- Any name, text, icon, image or code taken from another tuner\n- Secrets, e-mail addresses or personal details in any committed file\n- Tests that assert nothing, or that mock the unit under test\n- {{EVALUATOR_AUTO_FAIL_TRIGGERS}}",
       "auto-fail-sins-qa": "- A blank or stuck screen in any microphone state\n- \"In tune\" shown for a note outside the chosen tolerance\n- The app failing to open offline after one visit\n- Controls that cannot be reached by keyboard or have no accessible name\n- {{QA_AUTO_FAIL_TRIGGERS}}",
       "auto-fail-triggers": "evaluator: audio leaving the device, maths ignoring A4, swallowed microphone errors, copied assets, weak tests; qa-evaluator: blank or stuck screen, wrong in-tune verdict, no offline start",
       "critical-reference-rows": "| `docs/design.md` | Ground truth: behaviour, thresholds, visual design, accuracy targets | every task |",

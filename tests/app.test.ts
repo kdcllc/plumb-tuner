@@ -367,6 +367,43 @@ describe('reference tone and chime', () => {
     expect(text('tone')).toBe('Play B3');
   });
 
+  it('plays the string of the last tone again, until another is heard', async () => {
+    await listen();
+    await choose('preset', 'guitar');
+    await play('G3', -10);
+    audio.sound = quiet();
+    await press('tone');
+    await press('tone');
+    await pass(500);
+    expect([audio.sounding, text('tone')]).toEqual([[], 'Play G3']);
+    await press('tone');
+    expect(audio.sounding.map((o) => o.frequency.value)).toEqual([midiToFrequency(parseNote('G3'), 432)]);
+
+    await press('tone');
+    await play('A2', 0, 432, 1500);
+    expect(text('tone')).toBe('Play A2');
+    audio.sound = quiet();
+    await pass(3500);
+    expect([state(), text('tone')]).toEqual(['ready', 'Play E2']);
+  });
+
+  it.each(['silent', 'sounding'])('starts at the first string of a shorter tuning, tone %s', async (tones) => {
+    await open();
+    await choose('preset', 'guitar-7');
+    stringButtons().at(-1)!.click();
+    await press('tone');
+    expect(audio.sounding[0]!.frequency.value).toBeCloseTo(midiToFrequency(parseNote('E4'), 432), 6);
+    if (tones === 'silent') await press('tone');
+
+    await choose('preset', 'ukulele');
+    expect(text('tone')).toBe(tones === 'silent' ? 'Play G4' : 'Stop tone');
+    if (tones === 'silent') {
+      await pass(300);
+      await press('tone');
+    }
+    expect(audio.sounding.map((o) => o.frequency.value)).toEqual([midiToFrequency(parseNote('G4'), 432)]);
+  });
+
   it('plays the note of the stepper, from C1 to C8, when chromatic', async () => {
     await open();
     expect(text('tone-note')).toBe('A4');
@@ -521,6 +558,21 @@ describe('microphone', () => {
     const [, cents, hz] = low.exec(text('detail')!)!;
     expect(Math.abs(Number(cents) - 12)).toBeLessThanOrEqual(1);
     expect(Math.abs(1200 * Math.log2(Number(hz) / 216) + 12)).toBeLessThan(1);
+  });
+
+  it('makes the tone anew for a device at another rate', async () => {
+    await listen();
+    await press('tone');
+    audio.streams[0]!.track.unplug();
+    audio.rate = 44100;
+    const old = audio.context;
+    await press('mic-start');
+    await press('mic-start');
+    expect(audio.context).not.toBe(old);
+    const wave = vi.spyOn(audio.context!, 'createPeriodicWave');
+    await press('tone');
+    // A browser refuses a wave that another context made.
+    expect(wave).toHaveBeenCalledOnce();
   });
 
   it('tells screen readers that it went away while a reference tone plays', async () => {

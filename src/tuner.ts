@@ -149,7 +149,10 @@ export class Tuner {
     return rms >= gate && clarity >= MIN_CLARITY;
   }
 
-  /** Adds a reading. False if it is a slip, or the start of a note not yet confirmed. */
+  /**
+   * Adds a reading. False if it is far from the note so far and not yet confirmed as a new one.
+   * The first after a silence is taken as it is.
+   */
   private push(pitch: number): boolean {
     if (this.history.length > 0 && Math.abs(pitch - median(this.history)) > JUMP) {
       this.pending.push(pitch);

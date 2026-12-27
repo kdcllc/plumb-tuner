@@ -62,7 +62,8 @@ States of `#tuner[data-state]`: `off`, `asking`, `problem`, `ready` (listening, 
   screen readers too. Marks clear when the tuning or A4 changes.
 - **Chromatic**: a stepper picks the note of the reference tone (default A4, from C1 to C8).
 - **Dials**: native selects for tuning and A4 pitch, and a button that plays the reference tone of
-  the picked string, else the string being tuned, else the first; in chromatic the stepper's note.
+  the picked string, else the string being tuned, else the string of the last tone, else the
+  first; in chromatic the stepper's note.
   While a tone or the chime sounds, listening pauses so the app never tunes to itself.
 - **Settings**: tolerance, octave numbers, flats, chime, light-up, theme (device, light, dark), how
   to tune, how to install. A full-height sheet under 960 px wide, opened by a button, closed by

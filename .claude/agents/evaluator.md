@@ -98,7 +98,7 @@ On **task evaluation**, re-run at least one recorded regression proof per task w
 - Note or cents maths that ignores the chosen A4 reference, or a hard-coded 440 that reaches the screen
 - Microphone opened without a tap or an existing grant, or kept open while the page is hidden
 - A microphone failure swallowed or shown without a way forward
-- Any name, text, icon, image or code taken from Soundbrenner or another tuner
+- Any name, text, icon, image or code taken from another tuner
 - Secrets, e-mail addresses or personal details in any committed file
 - Tests that assert nothing, or that mock the unit under test
 - A dependency added at runtime without a reason in the report

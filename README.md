@@ -31,7 +31,7 @@ Browsers give the microphone only to pages on https or on localhost. A phone on 
 Run `npm run build` and upload everything in `dist/` to any static https host. It works in any folder, because every address in it is relative.
 
 - **Give Plumb a folder or host of its own.** At the root of a domain, its offline worker also answers for other apps in subfolders there.
-- **Do not let these be cached for long:** `index.html`, `sw.js` and `manifest.webmanifest`. Send them with `Cache-Control: no-cache`. The files in `assets/` have a hash in their names and can be cached for as long as you like.
+- **Do not let these be cached for long:** `index.html`, `sw.js` and `manifest.webmanifest`. Send them with `Cache-Control: no-cache`. The files in `assets/` have a hash in their names and can be cached for as long as you like. A host that sends no `Cache-Control` header breaks nothing: the worker fetches past the browser's cache, and the old version stays until a full matching set arrives.
 - **Allow the microphone.** If the host sends a `Permissions-Policy` header, it must allow it, for example `microphone=(self)`.
 - **Serve the files unchanged.** The worker checks each file against its hash. A host that rewrites HTML on the way, by injecting scripts or minifying, leaves the app working online but without an offline copy.
 
@@ -69,6 +69,8 @@ These figures come from `npm run accuracy`. The tones are synthetic, made in cod
 
 The overtones of a stiff string are slightly sharp, so its reading sits a little above the ideal pitch. The last row is that offset.
 
+Plumb hears one note at a time, so play strings singly. Very high notes can read an octave or more low: from about A♯7 with an ordinary microphone, and from about F6 with a 16 kHz headset. Every string in the list of tunings is well below that.
+
 ## Not tested
 
 - A real microphone.
@@ -86,4 +88,4 @@ The kit's scripts in `_kit/` are not in git, so a fresh clone lacks them. The ap
 
 ## Font
 
-The app bundles Barlow Semi Condensed, copyright 2017 The Barlow Project Authors, under the SIL Open Font License 1.1.
+The app bundles Barlow Semi Condensed, copyright 2017 The Barlow Project Authors, under the SIL Open Font License 1.1. The licence text is in [public/fonts-license.txt](public/fonts-license.txt), and the build copies it to `dist/`.
